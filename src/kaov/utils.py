@@ -24,7 +24,7 @@ def convert_to_torch(
     Raises
     ------
     TypeError
-        If the input is not a NumPy array, Pandas DataFrame, Pandas Series pr
+        If the input is not a NumPy array, Pandas DataFrame, Pandas Series or
         torch.Tensor.
     """
     if isinstance(data, to.Tensor):

@@ -13,9 +13,9 @@ def linear_kernel(x: to.Tensor, y: to.Tensor | None = None):
     Parameters
     ----------
     x : torch.Tensor
-        2-d tensor containing the data to kernalize.
+        2-d tensor containing the data to kernelize.
     y : None or torch.Tensor
-        2-d tensor containing the data to kernalize. Replaced by `x` if None.
+        2-d tensor containing the data to kernelize. Replaced by `x` if None.
 
     Returns
     -------
@@ -38,9 +38,9 @@ def gauss_kernel(x: to.Tensor, y: to.Tensor | None = None, sigma: float = 1):
     Parameters
     ----------
     x : torch.Tensor
-        2-d tensor containing the data to kernalize.
+        2-d tensor containing the data to kernelize.
     y : None or torch.Tensor
-        2-d tensor containing the data to kernalize. Replaced by `x` if None.
+        2-d tensor containing the data to kernelize. Replaced by `x` if None.
     sigma : float
         Standard deviation for Gaussian kernel, 1 by default.
 
@@ -138,14 +138,14 @@ def gauss_kernel_median(
     Parameters
     ----------
     x : torch.Tensor
-        2-d tensor containing the data to kernalize.
+        2-d tensor containing the data to kernelize.
     y : None or torch.Tensor
-        2-d tensor containing the data to kernalize. Replaced by `x` if None.
+        2-d tensor containing the data to kernelize. Replaced by `x` if None.
     bandwidth : 'median' or float
         If 'median' (default), the bandwidth is calculated with the median
         method. If float, the value is assigned to the bandwidth.
     median_coef : float
-        Coefficient in the badwidth calculation, 1 by default.
+        Coefficient in the bandwidth calculation, 1 by default.
     return_bandwidth : bool
         Flag to enable/disable returned bandwidth value calculated with the
         median method. False by default.
@@ -261,9 +261,9 @@ def gauss_kernel_quantile(
     Parameters
     ----------
     x : torch.Tensor
-        2-d tensor containing the data to kernalize.
+        2-d tensor containing the data to kernelize.
     y : None or torch.Tensor
-        2-d tensor containing the data to kernalize. Replaced by `x` if None.
+        2-d tensor containing the data to kernelize. Replaced by `x` if None.
     bandwidth : 'median' or float
         If 'quantile' (default), the bandwidth is calculated with the quantile
         method. If float, the value is assigned to the bandwidth.
