@@ -88,7 +88,7 @@ class Data:
         Determines random number generation for the landmarks selection.
         If None (default), the generator is the RandomState instance used
         by `np.random`. To ensure the results are reproducible, pass an int
-        to instanciate the seed, or a Generator/RandomState instance (recommended).
+        to instantiate the seed, or a Generator/RandomState instance (recommended).
 
     Attributes
     ----------
@@ -289,7 +289,7 @@ class AOV:
         data (dependent variables) positive-only row pairwise distances.
         Pass a float for a user-defined bandwidth value.
     kernel_median_coef : float, optional
-        Scaling factor for the median-based bandwith computation when
+        Scaling factor for the median-based bandwidth computation when
         `kernel_bandwidth='median'`, not used otherwise.
         The default is 1.
     kernel_dist_quantile : float, optional
@@ -307,7 +307,7 @@ class AOV:
         Determines random number generation for the landmarks selection.
         If None (default), the generator is the RandomState instance used
         by `np.random`. To ensure the results are reproducible, pass an int
-        to instanciate the seed, or a Generator/RandomState instance (recommended).
+        to instantiate the seed, or a Generator/RandomState instance (recommended).
 
     Attributes
     ----------
@@ -323,7 +323,7 @@ class AOV:
     kernel_bandwidth : 'median', 'quantile' or float, optional
         Value of the bandwidth for kernels using a bandwidth.
     kernel_median_coef : float, optional
-        Scaling factor for the median-based bandwith computation when
+        Scaling factor for the median-based bandwidth computation when
         `kernel_bandwidth='median'`. The default is 1.
     kernel_dist_quantile : float, optional
         Quantile level to use for bandwidth computation when
@@ -430,7 +430,7 @@ class AOV:
             Determines random number generation for the landmarks selection.
             If None (default), the generator is the RandomState instance used
             by `np.random`. To ensure the results are reproducible, pass an int
-            to instanciate the seed, or a Generator/RandomState instance (recommended).
+            to instantiate the seed, or a Generator/RandomState instance (recommended).
         kernel_function : callable or str, optional
             Specifies the kernel function. Acceptable values in the form of a
             string are 'gauss' (default) and 'linear'. Pass a callable for a
@@ -447,7 +447,7 @@ class AOV:
             data (dependent variables) positive-only row pairwise distances.
             Pass a float for a user-defined bandwidth value.
         kernel_median_coef : float, optional
-            Scaling factor for the median-based bandwith computation when
+            Scaling factor for the median-based bandwidth computation when
             `kernel_bandwidth='median'`, not used otherwise.
             The default is 1.
         kernel_dist_quantile : float, optional
@@ -515,7 +515,7 @@ class AOV:
         s = "Kernel linear model"
         s += f" with {self.data.nobs} observations and {self.data.nvar} features."
         if self.data_nystrom is not None:
-            n_n, g = self.data.endog.shape
+            # n_n, g = self.data.endog.shape
             s += "\nNystrom approximation with"
             s += f" {self.data_nystrom.nobs} landmarks."
         return s
@@ -572,7 +572,7 @@ class AOV:
                          n_anchors=None, colormap='viridis', alpha=.75,
                          legend_fontsize=12, font_family='serif', figsize=None):
         """
-        Plots diagnostics associated with the model. The graph contains sublots
+        Plots diagnostics associated with the model. The graph contains subplots
         for each factor, with the projections of either the residuals
         (`diagnostic='residuals'`) or the embeddings (`diagnostic='embeddings'`)
         on the first eigenfunctions of the residual covariance operator,
@@ -697,7 +697,7 @@ class AOV:
             If True, adds a test for the intercept, which is set as the
             grand mean (or the actual mean if `true_proportions=True`) of all the
             level effects. The default is False. It is unnecessary to add an
-            intercept test manually eith this option if an intercept is present
+            intercept test manually with this option if an intercept is present
             in the design matrix.
         true_proportions : bool, optional
             Relevant for the calculation of the factor mean, i.e. if
@@ -874,8 +874,8 @@ class AOV:
 
     def project_on_discriminant(self, K, K_T, D, center=True):
         """
-        Computes of embeddings of each observation on the discriminant axes
-        associated with the test. The latter are correspond to the
+        Computes embeddings of each observation on the discriminant axes
+        associated with the test. The latter correspond to the
         eigenfunctions of the test statistic operator.
 
         Parameters
@@ -984,11 +984,11 @@ class AOV:
             Data frame with p-values to correct. Columns indicate hypotheses
             that are tested and lines indicate truncation levels.
         correction : str, optional
-            Relevent for multiple test comparisons, in particular when
-            `by_level=True`. If 'bonferroni' (default), permorms the Bonferroni
-            correction of the p-values. If 'BH', perfoms the Benjamini–Hochberg
+            Relevant for multiple test comparisons, in particular when
+            `by_level=True`. If 'bonferroni' (default), performs the Bonferroni
+            correction of the p-values. If 'BH', performs the Benjamini–Hochberg
             correction.
-        by_level : by_level : bool, optional
+        by_level : bool, optional
             If False (default), computes the global test. If True, computes the
             test by level or by a pair of levels.
 
@@ -1039,15 +1039,15 @@ class AOV:
         n_trunc : int, optional
             Maximal truncation for statistics calculation, the default is 100.
         correction : str or None, optional
-            Relevent for multiple test comparisons, in particular when
-            `by_level=True`. If 'bonferroni', permorms the Bonferroni correction
-            of the p-values. If 'BH', perfoms the Benjamini–Hochberg
+            Relevant for multiple test comparisons, in particular when
+            `by_level=True`. If 'bonferroni', performs the Bonferroni correction
+            of the p-values. If 'BH', performs the Benjamini–Hochberg
             correction. If None (default), the p-values remain uncorrected.
         test_intercept : bool, optional
             If True, adds a test for the intercept, which is set as the
             grand mean (or the actual mean if `true_proportions=True`) of all the
             level effects. The default is False. It is unnecessary to add an
-            intercept test manually eith this option if an intercept is present
+            intercept test manually with this option if an intercept is present
             in the design matrix.
         true_proportions : bool, optional
             Relevant for the calculation of the factor mean, i.e. if
@@ -1087,7 +1087,7 @@ class AOV:
 
         Examples
         --------
-        Importing data and create an intsance of AOV:
+        Importing data and creating an instance of AOV:
 
         >>> import pandas as pd
         >>> from kaov import AOV
@@ -1220,9 +1220,9 @@ class KernelAOVResults():
     Parameters
     ----------
     hypotheses : list
-        All the consideres hypotheses. Each element of the list represents a
+        All the considered hypotheses. Each element of the list represents a
         hypothesis in the form of a list with two elements: a name and a
-        congtrast matrix associated with the test.
+        contrast matrix associated with the test.
     stats : dict
         A dictionary with keys corresponding to hypothesis names, and values
         to instances of pandas.DataFrame with the results of the corresponding
@@ -1252,8 +1252,8 @@ class KernelAOVResults():
         Types of hypotheses that were tested. If not None, expected options
         are 'pairwise', 'one-vs-all' and 'custom'.
     by_level : bool, optional
-        False if global (factor-wise) tests were perfromed, True if tests by
-        level or by a pair of levels were perfromed.
+        False if global (factor-wise) tests were performed, True if tests by
+        level or by a pair of levels were performed.
     factor_info : dict
         _factor_info attribute of the AOV class.
 
@@ -1289,7 +1289,7 @@ class KernelAOVResults():
 
     def summary(self, trunc, factor=None):
         """
-        Creates a pandas.DataFrame or a distionary with a summary of the test
+        Creates a pandas.DataFrame or a dictionary with a summary of the test
         for a given truncation and factor (in the by-level case).
 
         Parameters
@@ -1495,7 +1495,7 @@ class KernelAOVResults():
                                         font_family='serif', legend=True,
                                         legend_fontsize=15, figtitle=None):
         """
-        Plots projections of mean embeddings of relevat groups on the chosen
+        Plots projections of mean embeddings of relevant groups on the chosen
         discriminant axis, associated with the tests underlying the
         KernelAOVResults object. Produces separate subplots for each test.
 
@@ -1640,7 +1640,7 @@ class KernelAOVResults():
         Parameters
         ----------
         trunc : int, optional
-            Truncation of the resdual covariance operator used for the Cook's
+            Truncation of the residual covariance operator used for the Cook's
             distance calculation.
         comp : int, optional
             Component of the projections, i.e. the embeddings are projected on
@@ -1754,7 +1754,7 @@ class KernelAOVResults():
             results. If None (default), projections on all available components
             are returned.
         factor : str or None
-            None by default (acceptable for user-specified tests) only. A factor
+            None by default (acceptable for user-specified tests only). A factor
             has to be specified in all other cases, then returns the results of
             tests on comparisons related with the chosen factor. Factor names
             are keys of the `_factor_info` attribute of the AOV class.
@@ -1864,7 +1864,7 @@ class KernelAOVResults():
             Number of truncations for which to return the results. If None
             (default), Cook's distances are returned for all available truncations.
         factor : str or None
-            None by default (acceptable for user-specified tests) only. A factor
+            None by default (acceptable for user-specified tests only). A factor
             has to be specified in all other cases, then returns the results of
             tests on comparisons related with the chosen factor. Factor names are
             keys of the `_factor_info` attribute of the AOV class.

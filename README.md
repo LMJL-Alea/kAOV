@@ -1,12 +1,21 @@
 # kAOV: Kernel Analysis of Variance
 A Python library for general kernel hypothesis testing, accompanying [[1]](#1).
 
-### Platform Support
+kAOV tests the effect of one or several factors on multivariate data (e.g. single-cell gene expression) with a kernel version of the linear model. It provides:
 
-- **macOS x86** (before Apple switched to ARM processors): Requires Python < 3.13 (due to PyTorch limitations).
-- **Linux/macOS ARM**: Supports Python >= 3.8.
+- global, pairwise, one-vs-all and custom-contrast tests, with optional multiple testing correction;
+- visualizations of the discriminant axes and of the influence of observations (Cook's distances);
+- model diagnostics;
+- a Nyström approximation for large datasets.
 
-See [`pyproject.toml`](./pyproject.toml) file for more details.
+## Platform Support
+
+kAOV requires Python >= 3.10.
+
+- **Linux/macOS ARM**: no further restriction.
+- **macOS x86** (before Apple switched to ARM processors): requires Python < 3.13 (due to PyTorch limitations).
+
+See the [`pyproject.toml`](./pyproject.toml) file for more details.
 
 ## Installation
 Install from GitHub:
@@ -19,44 +28,115 @@ $ pip install kaov@git+https://github.com/LMJL-Alea/kAOV@main
 The documentation is available at: https://lmjl-alea.github.io/kAOV (with tutorials in [Examples](https://lmjl-alea.github.io/kAOV/examples/index.html)).
 
 ## How to use
-Load a dataset:
-```python
->>> import pandas as pd
->>> url = "https://raw.githubusercontent.com/LMJL-Alea/kAOV/refs/heads/main/Data/reversion_kAOV.csv"
->>> data = pd.read_csv(url, index_col=0)
-```
-Write a formula using OneHot encoding:
-```python
->>> formula = ' + '.join(data.columns[:-2]) + ' ~ C(Medium, OneHot) + C(Batch, OneHot)'
->>> print(formula)
-AACS + ACSL6 + ACSS1 + ALAS1 + AMDHD2 + ARHGEF2 + BATF + BCL11A + betaglobin + BPI + CD151 + CD44 + CREG1 + CRIP2 + CTCF + CTSA + CYP51A1 + DCP1A + DCTD + DHCR24 + DHCR7 + DPP7 + EGFR + EMB + FAM208B + FHL3 + FNIP1F1R1 + GLRX5 + GPT2 + GSN + HMGCS1 + HRAS1 + HSD17B7 + HSP90AA1 + HYAL1 + LCP1 + LDHA + MAPK12 + MFSD2B + MID2 + MKNK2 + MTFR1 + MVD + MYO1G + NCOA4 + NSDHL + PDLIM7 + PIK3CG + PLAG1 + PLS1 + PLS3 + PPP1R15B + PTPRC + RBM38 + REXO2 + RFFL + RPL22L1 + RSFR + RUNX2 + sca2 + SCD + SERPINI1 + SLC25A37 + SLC6A9 + SLC9A3R2 + SMPD1 + SNX22 + SNX27 + SQLE + SQSTM1 + STARD4 + STX12 + SULF2 + SULT1E1 + TADA2L + TBC1D7 + TNFRSF21 + TPP1 + TTYH2 + UCK1 + VDAC3 + WDR91 + XPNPEP1 ~ C(Medium, OneHot) + C(Batch, OneHot)
-```
-Create a model and run a test:
+Load the example dataset shipped with the package (expression of 83 genes in 685 cells, along with the `Batch` and `Medium` factors):
 ```python
 >>> from kaov import AOV
+>>> from kaov.datasets import load_reversion
+>>> data = load_reversion()
+```
+Write a formula, with the variables to analyze on the left-hand side and the factors, using OneHot encoding, on the right-hand side:
+```python
+>>> genes = data.columns.drop(['Batch', 'Medium'])
+>>> formula = ' + '.join(genes) + ' ~ C(Medium, OneHot) + C(Batch, OneHot)'
+```
+Create a model and run the tests:
+```python
 >>> kfit = AOV.from_formula(formula, data=data)
->>> kfit.test().summary()
-                  Kernel Analysis of Variance
-===============================================================
-                                                               
----------------------------------------------------------------
- Medium |  Trunc.   T=1      T=2      T=3      T=4       T=5   
----------------------------------------------------------------
-        |    TKHL 204.6946 423.7650 528.7334 552.0367 1263.0267
-        | P-value   0.0000   0.0000   0.0000   0.0000    0.0000
----------------------------------------------------------------
-                                                               
----------------------------------------------------------------
-    Batch |  Trunc.   T=1     T=2      T=3      T=4      T=5   
----------------------------------------------------------------
-          |    TKHL 85.9009 209.6519 315.4264 401.4933 465.7612
-          | P-value  0.0000   0.0000   0.0000   0.0000   0.0000
-===============================================================
+>>> res = kfit.test()
+>>> print(res)
+Kernel Analysis of Variance (trunc. 1):
+====================================
+                                    
+------------------------------------
+ Factor test | factor   stat   pval 
+------------------------------------
+             | Medium 67.0362 0.0000
+             |  Batch 12.0566 0.0000
+====================================
+```
+Printing the results shows truncation 1. Use `summary` to get a data frame for any other truncation:
+```python
+>>> res.summary(trunc=3)
+   factor       stat pval
+1  Medium   57.71899  0.0
+2   Batch  14.757174  0.0
 ```
 
+### Choosing the hypotheses
+
+With OneHot encoding, the levels of each factor are compared in a pairwise way by default. Set `by_level=True` to get one test per pair of levels:
+```python
+>>> res_levels = kfit.test(by_level=True, correction='bonferroni')
+>>> res_levels.summary(trunc=3, factor='Medium')
+  factor_1_1 factor_1_2        stat pval
+1         0H        24H   53.913375  0.0
+2         0H    48HDIFF  131.485377  0.0
+3         0H     48HREV   21.436915  0.0
+4        24H    48HDIFF   44.276861  0.0
+5        24H     48HREV    27.11446  0.0
+6    48HDIFF     48HREV    69.10058  0.0
+```
+The `correction` argument accepts `'bonferroni'` or `'BH'` (Benjamini-Hochberg). Use `hypotheses='one-vs-all'` to compare each level to the factor mean, or pass a list of `(name, contrast_matrix)` tuples to define your own contrasts (see the [documentation](https://lmjl-alea.github.io/kAOV/api.html)).
+
+### Visualizations
+
+```python
+>>> res.plot_density()                    # densities along a discriminant axis
+>>> res.plot_mean_embedding_projections() # group means on two discriminant axes
+>>> res.plot_influence(trunc=3)           # Cook's distances against projections
+>>> kfit.plot_diagnostics(trunc=3)        # residuals against predictions
+```
+The underlying values are returned as data frames by `get_projections` and `get_cook`:
+```python
+>>> projections = res.get_projections(factor='Medium', n_comp=2)
+>>> cook = res.get_cook(factor='Medium', n_trunc=2)
+```
+
+### Kernel
+
+The Gaussian kernel with the median heuristic for the bandwidth is used by default. Other options of `AOV.from_formula` are:
+
+- `kernel_bandwidth='quantile'` with `kernel_dist_quantile`, or a float to set the bandwidth;
+- `kernel_function='linear'`;
+- `kernel_function=my_kernel`, where `my_kernel(x, y=None)` returns the Gram matrix as a `torch.Tensor`.
+
+### Large datasets
+
+The Nyström approximation reduces the computational cost by relying on a subset of the observations (landmarks):
+```python
+>>> kfit_ny = AOV.from_formula(formula, data=data, nystrom=True,
+...                            n_landmarks=100, random_gen=42)
+>>> res_ny = kfit_ny.test()
+```
+
+### Saving and loading
+
+```python
+>>> from kaov.io import save, load
+>>> save(kfit, 'kfit.pkl')        # written to 'kfit.pkl.gz'
+>>> kfit = load('kfit.pkl.gz')
+```
+Only load files that you trust, since loading them can execute arbitrary code.
+
 For more details see the [tutorials](https://lmjl-alea.github.io/kAOV/examples/index.html).
+
+## Development
+
+Clone the repository, then install the package and run the unit tests:
+```console
+$ pip install -e . pytest
+$ pytest tests/unit
+```
+
+## Authors
+
+See [AUTHORS.md](./AUTHORS.md).
+
+## License
+
+kAOV is distributed under the [MIT license](./LICENSE.md).
 
 ## References
 
 <a id="1">[1]</a> 
-Anthony Ozier-Lafontaine, Polina Arsenteva, Franck Picard, Bertrand Michel. Extending Kernel Testing To General Designs. 2024. Preprint, [	arXiv:2405.13799](https://arxiv.org/abs/2405.13799)
+Anthony Ozier-Lafontaine, Polina Arsenteva, Franck Picard, Bertrand Michel. Extending Kernel Testing To General Designs. 2024. Preprint, [arXiv:2405.13799](https://arxiv.org/abs/2405.13799)
